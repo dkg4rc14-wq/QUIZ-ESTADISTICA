@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Estadística</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #efefec;
+    --text: #1a1a18;
+    --text2: #6b6b65;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --green-border: #97C459;
+    --red-bg: #FCEBEB;
+    --red-text: #A32D2D;
+    --red-border: #F09595;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #333330;
+      --text: #f0f0ec;
+      --text2: #9a9a94;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --blue-bg: #042C53;
+      --blue-text: #85B7EB;
+      --green-bg: #173404;
+      --green-text: #97C459;
+      --green-border: #3B6D11;
+      --red-bg: #501313;
+      --red-text: #F09595;
+      --red-border: #A32D2D;
+      --amber-bg: #412402;
+      --amber-text: #FAC775;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem;
+  }
+
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+    padding-bottom: 3rem;
+  }
+
+  .header {
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    font-size: 12px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: var(--text2); }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .topic-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+    color: var(--text);
+  }
+
+  .topic-check input { cursor: pointer; accent-color: var(--blue); }
+  .topic-check.sel { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-text); }
+
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  select {
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: var(--bg2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn.primary {
+    background: var(--blue);
+    color: #E6F1FB;
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  .btn.primary:hover { background: #0C447C; }
+
+  .progress-wrap { margin-bottom: 1rem; }
+
+  .progress-bar-bg {
+    background: var(--bg2);
+    border-radius: 8px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 8px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text { font-size: 13px; color: var(--text2); text-align: right; }
+
+  .q-topic-badge {
+    display: inline-block;
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+
+  .q-num { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .q-text { font-size: 16px; font-weight: 600; line-height: 1.6; margin-bottom: 1.25rem; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+
+  .opt-btn:hover:not(:disabled) { border-color: var(--border2); background: var(--bg); }
+
+  .opt-letter {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 0.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .opt-btn.correct { background: var(--green-bg); border-color: var(--green-border); }
+  .opt-btn.correct .opt-letter { background: var(--green-text); color: #fff; border-color: transparent; }
+  .opt-btn.wrong { background: var(--red-bg); border-color: var(--red-border); }
+  .opt-btn.wrong .opt-letter { background: var(--red-text); color: #fff; border-color: transparent; }
+  .opt-btn.missed { background: var(--green-bg); border-color: var(--green-border); opacity: 0.65; }
+
+  .feedback {
+    margin-top: 1rem;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .feedback.ko { background: var(--red-bg); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .feedback strong { font-weight: 600; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    gap: 10px;
+  }
+
+  .score-wrap { text-align: center; }
+
+  .score-circle {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    margin: 0 auto 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid;
+  }
+
+  .score-circle.ga { border-color: var(--green-text); background: var(--green-bg); color: var(--green-text); }
+  .score-circle.gb { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-text); }
+  .score-circle.gc { border-color: var(--amber-text); background: var(--amber-bg); color: var(--amber-text); }
+  .score-circle.gd { border-color: var(--red-text); background: var(--red-bg); color: var(--red-text); }
+  .score-circle .sn { font-size: 32px; font-weight: 700; }
+  .score-circle .sl { font-size: 12px; opacity: 0.75; margin-top: -2px; }
+
+  .score-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .score-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-val { font-size: 26px; font-weight: 700; }
+  .stat-lbl { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .breakdown { text-align: left; margin-bottom: 1.25rem; }
+  .bd-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+  .bd-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 13px;
+  }
+
+  .bd-name { flex: 1; color: var(--text2); }
+  .bd-bar-bg { width: 90px; height: 5px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .bd-bar { height: 100%; background: var(--blue); border-radius: 4px; }
+  .bd-pct { font-size: 12px; min-width: 32px; text-align: right; font-weight: 500; }
+
+  .btns-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .review-item {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .review-topic { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .review-q { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .review-opt {
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .review-fb {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+  section { display: none; }
+  section.active { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="badge">Estadística · Quiz Interactivo</div>
+    <h1>Evaluación de Estadística</h1>
+    <p>Responde las preguntas y recibe retroalimentación inmediata con tu calificación</p>
+  </div>
+
+  <!-- SETUP -->
+  <section id="s-setup" class="active">
+    <div class="card">
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:6px;">Configura tu evaluación</h2>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:1.25rem;">Selecciona los temas y el número de preguntas.</p>
+      <div class="topic-grid" id="topic-grid"></div>
+      <div class="qty-row">
+        <label for="qty">Número de preguntas:</label>
+        <select id="qty">
+          <option value="5">5 preguntas</option>
+          <option value="10" selected>10 preguntas</option>
+          <option value="15">15 preguntas</option>
+          <option value="20">20 preguntas</option>
+          <option value="all">Todas</option>
+        </select>
+      </div>
+      <button class="btn primary" id="start-btn">Comenzar evaluación →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="s-quiz">
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="prog-text">0 / 0</div>
+    </div>
+    <div class="card">
+      <div id="q-badge" class="q-topic-badge"></div>
+      <div class="q-num" id="q-num"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="q-opts"></div>
+      <div class="feedback" id="q-fb"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" id="prev-btn" disabled>← Anterior</button>
+      <span id="score-live" style="font-size:13px;color:var(--text2)"></span>
+      <button class="btn primary" id="next-btn">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- SCORE -->
+  <section id="s-score">
+    <div class="card score-wrap">
+      <div class="score-circle" id="score-circle">
+        <span class="sn" id="sc-num"></span>
+        <span class="sl">nota /10</span>
+      </div>
+      <div class="score-title" id="sc-title"></div>
+      <div class="score-sub" id="sc-sub"></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="sc-ok" style="color:var(--green-text)"></div><div class="stat-lbl">Correctas</div></div>
+        <div class="stat-card"><div class="stat-val" id="sc-ko" style="color:var(--red-text)"></div><div class="stat-lbl">Incorrectas</div></div>
+        <div class="stat-card"><div class="stat-val" id="sc-tot"></div><div class="stat-lbl">Total</div></div>
+      </div>
+      <div class="card breakdown" id="breakdown"></div>
+      <div class="btns-row">
+        <button class="btn primary" id="retry-btn">Intentar nuevamente</button>
+        <button class="btn" id="review-btn">Revisar respuestas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="s-review">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;">
+      <button class="btn" id="back-btn">← Volver a resultados</button>
+      <span style="font-size:14px;color:var(--text2);">Revisión de respuestas</span>
+    </div>
+    <div id="review-list"></div>
+  </section>
+
+</div>
+
+<script>
+const TOPICS = [
+  { id:"variables",   label:"Tipos de variables" },
+  { id:"frecuencias", label:"Frecuencias" },
+  { id:"tendencia",   label:"Medidas de tendencia central" },
+  { id:"dispersion",  label:"Medidas de dispersión" },
+  { id:"posicion",    label:"Medidas de posición" },
+  { id:"probabilidades", label:"Probabilidades" },
+  { id:"reglas_prob", label:"Reglas de probabilidades" },
+  { id:"dist_normal", label:"Distribución normal" }
+];
+
+const BANK = [
+  {topic:"variables",q:"¿Cuál de las siguientes es una variable cualitativa nominal?",opts:["Temperatura en grados Celsius","Color de ojos de una persona","Número de hijos en una familia","Peso corporal en kilogramos"],ans:1,fb:"Las variables cualitativas nominales clasifican sin establecer orden. El color de ojos es un atributo sin jerarquía entre categorías."},
+  {topic:"variables",q:"Una variable que puede tomar cualquier valor dentro de un intervalo continuo se denomina:",opts:["Variable discreta","Variable ordinal","Variable continua","Variable nominal"],ans:2,fb:"Las variables continuas pueden asumir infinitos valores en un rango (ej.: altura, temperatura), a diferencia de las discretas que toman valores contables."},
+  {topic:"variables",q:"El nivel de satisfacción medido como: malo, regular, bueno, excelente, corresponde a una variable:",opts:["Nominal","Ordinal","De razón","Continua"],ans:1,fb:"La variable ordinal establece un orden o jerarquía entre categorías, pero las diferencias entre ellas no son iguales ni medibles numéricamente."},
+  {topic:"variables",q:"¿Cuál de los siguientes ejemplos corresponde a una variable cuantitativa discreta?",opts:["Talla de una persona","Temperatura máxima del día","Número de llamadas recibidas en un día","Tiempo de espera en una fila"],ans:2,fb:"Las variables discretas toman valores enteros contables. El número de llamadas solo puede ser 0, 1, 2, 3… no puede ser 2,5 llamadas."},
+  {topic:"variables",q:"La escala que posee un cero absoluto y permite operaciones aritméticas completas es:",opts:["Nominal","Ordinal","Intervalo","Razón"],ans:3,fb:"La escala de razón (como peso o altura) tiene cero verdadero, lo que permite afirmar que '20 kg es el doble de 10 kg'."},
+  {topic:"variables",q:"¿Cuál de los siguientes NO es un ejemplo de variable cuantitativa?",opts:["Número de accidentes por mes","Ingreso mensual en dólares","Tipo de sangre de un paciente","Tiempo de reacción en segundos"],ans:2,fb:"El tipo de sangre (A, B, AB, O) es una variable cualitativa nominal, ya que clasifica sin asignar un valor numérico con significado matemático."},
+  {topic:"frecuencias",q:"En una tabla de frecuencias, la frecuencia relativa de una clase se calcula como:",opts:["Frecuencia absoluta × n","Frecuencia absoluta / n","Frecuencia acumulada − frecuencia anterior","Límite superior − límite inferior"],ans:1,fb:"La frecuencia relativa es fi/n, donde fi es la frecuencia absoluta de la clase y n es el total de datos. Expresa la proporción de cada clase."},
+  {topic:"frecuencias",q:"La frecuencia acumulada de la última clase en una distribución de frecuencias siempre es igual a:",opts:["1","La moda","El número total de datos (n)","La media"],ans:2,fb:"La frecuencia acumulada suma progresivamente todas las frecuencias. Al llegar a la última clase, habrá acumulado la totalidad de los n datos."},
+  {topic:"frecuencias",q:"Si la amplitud de clase es 5 y el límite inferior de la primera clase es 10, ¿cuál es el límite superior de esa primera clase (datos discretos)?",opts:["14","15","16","20"],ans:0,fb:"El límite superior = límite inferior + amplitud − 1 = 10 + 5 − 1 = 14 para datos discretos."},
+  {topic:"frecuencias",q:"La frecuencia relativa acumulada de la última clase siempre es igual a:",opts:["0.5","La media de las frecuencias relativas","1 (o 100%)","El número total n"],ans:2,fb:"Al sumar todas las frecuencias relativas (cada fi/n) el resultado es n/n = 1, equivalente al 100% de los datos."},
+  {topic:"frecuencias",q:"¿Qué gráfico se utiliza preferentemente para representar la distribución de frecuencias de datos continuos?",opts:["Diagrama de barras","Histograma","Diagrama circular","Diagrama de puntos"],ans:1,fb:"El histograma es el gráfico adecuado para datos continuos agrupados en clases, ya que las barras son contiguas para reflejar la continuidad."},
+  {topic:"tendencia",q:"En el conjunto de datos: 3, 5, 5, 7, 10, la moda es:",opts:["5","7","6","3"],ans:0,fb:"La moda es el valor que aparece con mayor frecuencia. El número 5 se repite 2 veces, mientras los demás solo aparecen una vez."},
+  {topic:"tendencia",q:"Para los datos: 2, 4, 6, 8, 10, la mediana es:",opts:["6","5","7","8"],ans:0,fb:"Con 5 datos ordenados, la mediana es el valor central (posición 3): 2, 4, 6, 8, 10. La mediana es 6."},
+  {topic:"tendencia",q:"La media aritmética de: 10, 20, 30, 40, 50 es:",opts:["25","30","35","40"],ans:1,fb:"Media = (10+20+30+40+50)/5 = 150/5 = 30."},
+  {topic:"tendencia",q:"¿Cuál medida de tendencia central es más apropiada cuando hay valores extremos (atípicos)?",opts:["Media aritmética","Mediana","Moda","Rango"],ans:1,fb:"La mediana no se ve afectada por valores extremos porque solo considera la posición central. La media sí se distorsiona con valores atípicos."},
+  {topic:"tendencia",q:"Si la media de 4 valores es 8, y tres de ellos son 6, 9 y 7, ¿cuál es el cuarto valor?",opts:["8","10","12","11"],ans:1,fb:"Si la media es 8 y n=4, la suma total es 32. Sumando 6+9+7=22. El cuarto valor es 32−22 = 10."},
+  {topic:"tendencia",q:"Una distribución tiene media = 15, mediana = 15 y moda = 15. Esto indica que la distribución es:",opts:["Asimétrica positiva","Asimétrica negativa","Simétrica","Bimodal"],ans:2,fb:"Cuando media = mediana = moda, la distribución es perfectamente simétrica, sin sesgo hacia ningún lado."},
+  {topic:"dispersion",q:"¿Cuál es la desviación estándar de un conjunto de datos donde todos los valores son iguales?",opts:["Indefinida","1","0","La media del conjunto"],ans:2,fb:"Si todos los valores son iguales no hay dispersión. La desviación estándar mide cuánto se alejan los datos de la media; si todos son iguales, es 0."},
+  {topic:"dispersion",q:"El coeficiente de variación (CV) se usa principalmente para:",opts:["Calcular la moda de una distribución","Comparar la dispersión de dos conjuntos con diferentes unidades o medias","Encontrar los cuartiles","Determinar si los datos siguen una distribución normal"],ans:1,fb:"El CV = (σ/media)×100% expresa la dispersión relativa, permitiendo comparar variabilidades de conjuntos con distintas escalas."},
+  {topic:"dispersion",q:"Para los datos: 2, 4, 6, 8, 10, el rango intercuartílico (RIC) es:",opts:["6","8","4","10"],ans:0,fb:"Q1=3, Q3=9. RIC = Q3−Q1 = 9−3 = 6. El RIC mide la dispersión del 50% central de los datos."},
+  {topic:"dispersion",q:"La varianza es la medida estadística que representa:",opts:["La diferencia entre el valor máximo y mínimo","El promedio de las desviaciones absolutas respecto a la media","El promedio de los cuadrados de las desviaciones respecto a la media","La raíz cuadrada de la desviación estándar"],ans:2,fb:"Varianza = Σ(xi−x̄)²/n. Es el promedio de las desviaciones cuadráticas. Su raíz cuadrada es la desviación estándar."},
+  {topic:"dispersion",q:"¿Cuál de estas medidas NO es una medida de dispersión?",opts:["Varianza","Rango","Mediana","Desviación estándar"],ans:2,fb:"La mediana es una medida de tendencia central, no de dispersión. Las medidas de dispersión indican cuánto varían los datos."},
+  {topic:"posicion",q:"El percentil 50 (P50) equivale a:",opts:["La moda","La media aritmética","La mediana","El tercer cuartil"],ans:2,fb:"El percentil 50 divide los datos en dos partes iguales: el 50% por debajo y 50% por encima. Esto es exactamente la definición de mediana."},
+  {topic:"posicion",q:"Si un estudiante se encuentra en el percentil 75, significa que:",opts:["Obtuvo una calificación de 75/100","El 75% de los estudiantes obtuvieron puntajes menores o iguales al suyo","Está en el 75% inferior del grupo","Su nota es el 75% de la nota máxima"],ans:1,fb:"El percentil Pk indica que el k% de los datos es menor o igual a ese valor. P75 significa que ese estudiante superó al 75% del grupo."},
+  {topic:"posicion",q:"Los cuartiles dividen la distribución de datos en:",opts:["2 partes iguales","5 partes iguales","4 partes iguales","10 partes iguales"],ans:2,fb:"Los tres cuartiles (Q1, Q2, Q3) dividen los datos ordenados en cuatro partes iguales, cada una con el 25% de las observaciones."},
+  {topic:"posicion",q:"El tercer cuartil (Q3) equivale al:",opts:["Percentil 25","Percentil 50","Percentil 75","Percentil 90"],ans:2,fb:"Q3 = P75. El tercer cuartil separa el 75% inferior del 25% superior de los datos."},
+  {topic:"posicion",q:"Los deciles dividen la distribución de datos en:",opts:["4 partes","5 partes","10 partes","100 partes"],ans:2,fb:"Los nueve deciles (D1 a D9) dividen los datos en 10 partes iguales del 10% cada una."},
+  {topic:"probabilidades",q:"La probabilidad de que al lanzar un dado justo salga un número par es:",opts:["1/6","1/3","1/2","2/3"],ans:2,fb:"Los números pares en un dado son: 2, 4, 6 → 3 casos favorables de 6 posibles. P = 3/6 = 1/2."},
+  {topic:"probabilidades",q:"Si P(A) = 0.3, ¿cuál es la probabilidad del complemento P(A')?",opts:["0.3","0.7","0.6","1.3"],ans:1,fb:"P(A') = 1 − P(A) = 1 − 0.3 = 0.7. El complemento incluye todos los resultados que NO pertenecen al evento A."},
+  {topic:"probabilidades",q:"La probabilidad de un evento imposible es:",opts:["0.5","1","0","Depende del espacio muestral"],ans:2,fb:"Un evento imposible nunca puede ocurrir, por lo que su probabilidad siempre es 0. Un evento seguro tiene probabilidad 1."},
+  {topic:"probabilidades",q:"Al lanzar una moneda dos veces, el espacio muestral tiene:",opts:["2 elementos","3 elementos","4 elementos","6 elementos"],ans:2,fb:"Espacio muestral S = {CC, CS, SC, SS}. Con 2 lanzamientos y 2 caras posibles, hay 2² = 4 resultados posibles."},
+  {topic:"probabilidades",q:"La probabilidad clásica de un evento se define como:",opts:["Casos favorables × casos totales","Casos totales / casos favorables","Casos favorables / casos totales","1 − casos favorables"],ans:2,fb:"P(A) = (número de casos favorables) / (número total de casos igualmente posibles). Esta es la definición de Laplace."},
+  {topic:"reglas_prob",q:"Si A y B son eventos mutuamente excluyentes, P(A ∪ B) = ?",opts:["P(A) × P(B)","P(A) + P(B) − P(A∩B)","P(A) + P(B)","P(A) / P(B)"],ans:2,fb:"Eventos mutuamente excluyentes no pueden ocurrir simultáneamente, así P(A∩B)=0. Por tanto P(A∪B) = P(A) + P(B)."},
+  {topic:"reglas_prob",q:"La regla de la multiplicación para eventos independientes establece que P(A∩B) = ?",opts:["P(A) + P(B)","P(A) × P(B|A)","P(A) × P(B)","P(A|B) × P(B)"],ans:2,fb:"Si A y B son independientes, P(A∩B) = P(A) × P(B). Es la regla del 'y' para eventos independientes."},
+  {topic:"reglas_prob",q:"P(A|B) representa:",opts:["La probabilidad de A más B","La probabilidad de A dado que B ya ocurrió","La probabilidad de B dado A","La probabilidad de A o B"],ans:1,fb:"P(A|B) es la probabilidad condicional: la probabilidad de que ocurra A sabiendo que el evento B ya ocurrió. Se calcula como P(A∩B)/P(B)."},
+  {topic:"reglas_prob",q:"Según la regla de adición general, P(A ∪ B) = ?",opts:["P(A) + P(B)","P(A) × P(B)","P(A) + P(B) − P(A∩B)","P(A) − P(B) + P(A∩B)"],ans:2,fb:"La regla general de adición es P(A∪B) = P(A) + P(B) − P(A∩B). Se resta P(A∩B) para no contar doblemente la intersección."},
+  {topic:"reglas_prob",q:"Si P(A) = 0.4 y P(B) = 0.5 y A y B son independientes, ¿cuál es P(A∩B)?",opts:["0.9","0.2","0.1","0.45"],ans:1,fb:"Para eventos independientes: P(A∩B) = P(A) × P(B) = 0.4 × 0.5 = 0.2."},
+  {topic:"dist_normal",q:"En una distribución normal estándar, la media (μ) y la desviación estándar (σ) son:",opts:["μ=1, σ=0","μ=0, σ=1","μ=0.5, σ=0.5","μ=1, σ=1"],ans:1,fb:"La distribución normal estándar Z tiene media μ=0 y desviación estándar σ=1. Cualquier distribución normal puede estandarizarse con Z=(X−μ)/σ."},
+  {topic:"dist_normal",q:"En una distribución normal, aproximadamente el 68% de los datos se encuentra en el intervalo:",opts:["μ ± 2σ","μ ± 3σ","μ ± σ","μ ± 0.5σ"],ans:2,fb:"Regla empírica: 68% de datos en μ±σ, 95% en μ±2σ, y 99.7% en μ±3σ. Esto se conoce como la regla 68-95-99.7."},
+  {topic:"dist_normal",q:"La curva de la distribución normal es simétrica respecto a:",opts:["La mediana únicamente","La moda únicamente","La media, mediana y moda (que coinciden)","El rango intercuartílico"],ans:2,fb:"En la distribución normal, la curva es perfectamente simétrica alrededor de su centro, donde coinciden la media, la mediana y la moda."},
+  {topic:"dist_normal",q:"El valor Z = -1.5 indica que la observación se encuentra:",opts:["1.5 desviaciones estándar por encima de la media","A 1.5 unidades de la mediana","1.5 desviaciones estándar por debajo de la media","En el percentil 15"],ans:2,fb:"Un valor Z negativo indica que la observación está por debajo de la media. Z=-1.5 significa 1.5 desviaciones estándar por debajo de μ."},
+  {topic:"dist_normal",q:"¿Cuál es el área total bajo la curva de una distribución normal?",opts:["0.5","0.68","0.95","1"],ans:3,fb:"El área total bajo cualquier curva de densidad de probabilidad es siempre igual a 1 (100%), representando la totalidad de los resultados posibles."}
+];
+
+const L = ['A','B','C','D'];
+let selTopics = new Set(TOPICS.map(t=>t.id));
+let quiz=[], current=0, answers=[];
+
+function show(id) {
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function buildSetup() {
+  const g = document.getElementById('topic-grid');
+  TOPICS.forEach(t => {
+    const lbl = document.createElement('label');
+    lbl.className = 'topic-check sel';
+    lbl.innerHTML = `<input type="checkbox" value="${t.id}" checked> ${t.label}`;
+    lbl.querySelector('input').addEventListener('change', e => {
+      if (e.target.checked) { selTopics.add(t.id); lbl.classList.add('sel'); }
+      else { selTopics.delete(t.id); lbl.classList.remove('sel'); }
+    });
+    g.appendChild(lbl);
+  });
+}
+
+function shuffle(a) {
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  const pool = BANK.filter(q=>selTopics.has(q.topic));
+  if(!pool.length){alert('Selecciona al menos un tema.');return;}
+  const v = document.getElementById('qty').value;
+  const n = v==='all'?pool.length:Math.min(parseInt(v),pool.length);
+  quiz = shuffle(pool).slice(0,n);
+  answers = Array(n).fill(null);
+  current = 0;
+  show('s-quiz');
+  renderQ();
+});
+
+function renderQ() {
+  const q = quiz[current];
+  const pct = (current/quiz.length*100).toFixed(0);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-text').textContent = `${current+1} / ${quiz.length}`;
+  document.getElementById('q-badge').textContent = TOPICS.find(t=>t.id===q.topic)?.label||'';
+  document.getElementById('q-num').textContent = `Pregunta ${current+1} de ${quiz.length}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const c = document.getElementById('q-opts');
+  c.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-letter">${L[i]}</span><span>${o}</span>`;
+    btn.addEventListener('click',()=>pick(i));
+    c.appendChild(btn);
+  });
+
+  const fb=document.getElementById('q-fb');
+  fb.className='feedback'; fb.innerHTML='';
+
+  if(answers[current]!==null) showRes(answers[current]);
+
+  document.getElementById('prev-btn').disabled = current===0;
+  const last = current===quiz.length-1;
+  const nb = document.getElementById('next-btn');
+  if(last){
+    nb.textContent='Ver resultados →';
+    nb.disabled = answers[current]===null;
+    nb.onclick = showScore;
+  } else {
+    nb.textContent='Siguiente →';
+    nb.disabled = answers[current]===null;
+    nb.onclick = ()=>{current++;renderQ();};
+  }
+
+  const ok=answers.filter((a,i)=>a!==null&&a===quiz[i].ans).length;
+  const done=answers.filter(a=>a!==null).length;
+  document.getElementById('score-live').textContent = done>0?`✓ ${ok} correctas`:'';
+}
+
+function pick(idx){
+  if(answers[current]!==null) return;
+  answers[current]=idx;
+  showRes(idx);
+  const nb=document.getElementById('next-btn');
+  nb.disabled=false;
+  const last=current===quiz.length-1;
+  if(!last){nb.textContent='Siguiente →';nb.onclick=()=>{current++;renderQ();};}
+  else{nb.textContent='Ver resultados →';nb.onclick=showScore;}
+  const ok=answers.filter((a,i)=>a!==null&&a===quiz[i].ans).length;
+  document.getElementById('score-live').textContent=`✓ ${ok} correctas`;
+}
+
+function showRes(chosen){
+  const q=quiz[current];
+  document.querySelectorAll('.opt-btn').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.ans&&i===chosen) btn.className='opt-btn correct';
+    else if(i===chosen) btn.className='opt-btn wrong';
+    else if(i===q.ans) btn.className='opt-btn missed';
+  });
+  const fb=document.getElementById('q-fb');
+  const ok=chosen===q.ans;
+  fb.className='feedback show '+(ok?'ok':'ko');
+  fb.innerHTML=`<strong>${ok?'✓ ¡Correcto!':'✗ Incorrecto.'}</strong> ${q.fb}`;
+}
+
+function showScore(){
+  const ok=answers.filter((a,i)=>a===quiz[i].ans).length;
+  const pct=ok/quiz.length;
+  const nota=(pct*10).toFixed(1);
+  document.getElementById('sc-num').textContent=nota;
+  document.getElementById('sc-ok').textContent=ok;
+  document.getElementById('sc-ko').textContent=quiz.length-ok;
+  document.getElementById('sc-tot').textContent=quiz.length;
+
+  const cl=pct>=0.9?'ga':pct>=0.7?'gb':pct>=0.5?'gc':'gd';
+  document.getElementById('score-circle').className='score-circle '+cl;
+
+  const titles=pct>=0.9?['¡Excelente desempeño!',`Respondiste correctamente ${ok} de ${quiz.length} preguntas.`]
+    :pct>=0.7?['Buen trabajo',`Respondiste correctamente ${ok} de ${quiz.length} preguntas.`]
+    :pct>=0.5?['Resultado regular',`${ok} de ${quiz.length} correctas. Sigue practicando.`]
+    :['Necesitas reforzar',`${ok} de ${quiz.length} correctas. Te recomendamos repasar los temas.`];
+  document.getElementById('sc-title').textContent=titles[0];
+  document.getElementById('sc-sub').textContent=titles[1];
+
+  const ts={};
+  quiz.forEach((q,i)=>{
+    if(!ts[q.topic])ts[q.topic]={t:0,c:0};
+    ts[q.topic].t++;
+    if(answers[i]===q.ans)ts[q.topic].c++;
+  });
+  let html='<div class="bd-title">Resultados por tema</div>';
+  Object.entries(ts).forEach(([tid,s])=>{
+    const lbl=TOPICS.find(t=>t.id===tid)?.label||tid;
+    const p=Math.round(s.c/s.t*100);
+    html+=`<div class="bd-row"><span class="bd-name">${lbl}</span><div class="bd-bar-bg"><div class="bd-bar" style="width:${p}%"></div></div><span class="bd-pct">${p}%</span></div>`;
+  });
+  document.getElementById('breakdown').innerHTML=html;
+  show('s-score');
+}
+
+document.getElementById('prev-btn').addEventListener('click',()=>{if(current>0){current--;renderQ();}});
+
+document.getElementById('retry-btn').addEventListener('click',()=>{ show('s-setup'); });
+
+document.getElementById('review-btn').addEventListener('click',()=>{
+  const list=document.getElementById('review-list');
+  list.innerHTML='';
+  quiz.forEach((q,i)=>{
+    const chosen=answers[i];
+    const ok=chosen===q.ans;
+    const topic=TOPICS.find(t=>t.id===q.topic)?.label||'';
+    const opts=q.opts.map((o,oi)=>{
+      let bg='var(--bg2)';let extra='';
+      if(oi===q.ans&&oi===chosen){bg='var(--green-bg)';extra=' ✓';}
+      else if(oi===chosen){bg='var(--red-bg)';extra=' ✗';}
+      else if(oi===q.ans){bg='var(--green-bg)';}
+      return `<div class="review-opt" style="background:${bg}">${L[oi]}. ${o}${extra}</div>`;
+    }).join('');
+    list.innerHTML+=`<div class="review-item">
+      <div class="review-topic">${topic} · Pregunta ${i+1}</div>
+      <div class="review-q">${q.q}</div>
+      ${opts}
+      <div class="review-fb" style="background:${ok?'var(--green-bg)':'var(--red-bg)'};color:${ok?'var(--green-text)':'var(--red-text)'};">${q.fb}</div>
+    </div>`;
+  });
+  show('s-review');
+});
+
+document.getElementById('back-btn').addEventListener('click',()=>show('s-score'));
+
+buildSetup();
+</script>
+</body>
+</html>
